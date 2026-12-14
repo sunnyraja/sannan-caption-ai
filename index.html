@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sannan Caption AI — Free captions &amp; hashtags for small businesses</title>
+<meta name="description" content="Sannan Caption AI writes Instagram, TikTok and Facebook captions and hashtags for small businesses. Free: 3 captions a day. No sign-up, works in your browser.">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f1f5f9; line-height: 1.5; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 18px 48px; }
+  h1 { font-size: 30px; margin: 6px 0 4px; }
+  .tag { color: #38bdf8; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 12px; }
+  p.lede { color: #cbd5e1; margin-top: 0; }
+  label { display: block; font-weight: 600; margin: 16px 0 6px; }
+  input, select { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #f1f5f9; font-size: 16px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button.main { width: 100%; margin-top: 20px; padding: 14px; border: 0; border-radius: 12px; background: #38bdf8; color: #082f49; font-size: 17px; font-weight: 800; cursor: pointer; }
+  button.main:disabled { opacity: .5; cursor: default; }
+  .count { text-align: center; color: #94a3b8; font-size: 13px; margin-top: 10px; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-top: 14px; white-space: pre-wrap; }
+  .card button { margin-top: 10px; padding: 8px 14px; border-radius: 8px; border: 1px solid #38bdf8; background: transparent; color: #38bdf8; font-weight: 700; cursor: pointer; }
+  .note { color: #94a3b8; font-size: 13px; margin-top: 22px; }
+  .how { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-top: 22px; }
+  .how h2 { font-size: 17px; margin: 0 0 6px; }
+  .how ol { margin: 6px 0 0; padding-left: 20px; color: #cbd5e1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">Sannan Caption AI &middot; by Brightloop Studio</div>
+  <h1>Captions that sell, in seconds.</h1>
+  <p class="lede">Type your business and product, pick a tone and platform, and get ready-to-post captions with hashtags. Free: 3 a day. No sign-up, no card, works right here in your browser.</p>
+
+  <label for="business">Your business name</label>
+  <input id="business" type="text" placeholder="e.g. Levelz Barbershop" autocomplete="off">
+
+  <label for="product">What are you promoting?</label>
+  <input id="product" type="text" placeholder="e.g. fresh fade Friday" autocomplete="off">
+
+  <div class="row">
+    <div>
+      <label for="tone">Tone</label>
+      <select id="tone">
+        <option>Friendly</option>
+        <option>Funny</option>
+        <option>Professional</option>
+        <option>Exciting</option>
+      </select>
+    </div>
+    <div>
+      <label for="platform">Platform</label>
+      <select id="platform">
+        <option>Instagram</option>
+        <option>TikTok</option>
+        <option>Facebook</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="main" id="go" type="button">Generate my captions</button>
+  <div class="count" id="count"></div>
+  <div id="results"></div>
+
+  <div class="how">
+    <h2>How it works</h2>
+    <ol>
+      <li>Enter your business and what you're promoting.</li>
+      <li>Pick a tone and where you'll post it.</li>
+      <li>Copy a caption, paste it, post it. That's it.</li>
+    </ol>
+  </div>
+  <p class="note">Free plan: 3 captions a day. Pro (unlimited) coming soon at $4.99/month. Made for small businesses in New Jersey and everywhere.</p>
+</div>
+<script>
+(function () {
+  var TONES = ['Friendly', 'Funny', 'Professional', 'Exciting'];
+  var PLATFORMS = ['Instagram', 'TikTok', 'Facebook'];
+  var KEY = 'sannan-caption-count';
+  function todayKey() { return new Date().toISOString().slice(0, 10); }
+  function used() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || '{}');
+      return s[todayKey()] || 0;
+    } catch (e) { return 0; }
+  }
+  function bump() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || '{}');
+      s[todayKey()] = used() + 1;
+      localStorage.setItem(KEY, JSON.stringify(s));
+    } catch (e) {}
+  }
+  function renderCount() {
+    var n = used();
+    document.getElementById('count').textContent = n >= 3
+      ? 'Free limit reached for today (3/3). Come back tomorrow.'
+      : 'Free today: ' + n + '/3 used.';
+    document.getElementById('go').disabled = n >= 3;
+  }
+  function generate(business, product, tone, platform) {
+    var b = (business || '').trim() || 'your business';
+    var p = (product || '').trim() || 'something new';
+    var hooks = {
+      Friendly: ['Come say hi at ' + b + ' \u2014 ' + p + ' is waiting for you.', 'Made with care at ' + b + '. ' + p + ', just for you.'],
+      Funny: ['Warning: ' + p + ' from ' + b + ' is dangerously good.', 'We tried to keep ' + p + ' a secret. ' + b + ' failed.'],
+      Professional: ['Introducing ' + p + ' from ' + b + '. Quality you can trust, every day.', b + ' presents ' + p + ' \u2014 made for people who expect more.'],
+      Exciting: ["IT'S HERE! " + p + ' just dropped at ' + b + '!', "Don't miss " + p + ' at ' + b + ' \u2014 this one won\'t last long!']
+    };
+    var ctas = {
+      Instagram: 'Tap the link in bio to order.',
+      TikTok: 'Follow for more, and comment if you want one.',
+      Facebook: 'Message us to order today.'
+    };
+    var tags = '#' + b.replace(/[^a-zA-Z0-9]/g, '') + ' #' + p.split(' ')[0] + ' #smallbusiness #shoplocal #new';
+    return hooks[tone].map(function (h, i) {
+      return h + '\n' + ctas[platform] + '\n\n' + tags + (i === 0 ? ' #musttry' : ' #limited');
+    });
+  }
+  document.getElementById('go').addEventListener('click', function () {
+    if (used() >= 3) { renderCount(); return; }
+    var business = document.getElementById('business').value;
+    var product = document.getElementById('product').value;
+    var tone = document.getElementById('tone').value;
+    var platform = document.getElementById('platform').value;
+    var caps = generate(business, product, tone, platform);
+    bump();
+    var box = document.getElementById('results');
+    box.innerHTML = '';
+    caps.forEach(function (c, i) {
+      var div = document.createElement('div');
+      div.className = 'card';
+      var pre = document.createElement('div');
+      pre.textContent = c;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = 'Copy caption ' + (i + 1);
+      btn.addEventListener('click', function () {
+        if (navigator.clipboard) { navigator.clipboard.writeText(c); }
+        btn.textContent = 'Copied!';
+        setTimeout(function () { btn.textContent = 'Copy caption ' + (i + 1); }, 1500);
+      });
+      div.appendChild(pre);
+      div.appendChild(btn);
+      box.appendChild(div);
+    });
+    renderCount();
+  });
+  renderCount();
+})();
+</script>
+</body>
+</html>
